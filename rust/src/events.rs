@@ -291,7 +291,7 @@ impl Event {
             pb::cursor_msg::Msg::State(s) if s.slot == 0 => {
                 Event::CursorState { shape_id: s.shape_id, visible: s.visible, x: s.x, y: s.y }
             }
-            pb::cursor_msg::Msg::State(_) => return None,
+            pb::cursor_msg::Msg::State(_) | pb::cursor_msg::Msg::Caret(_) => return None,
         })
     }
 
