@@ -53,6 +53,7 @@ import app.nya.remote.BuildConfig
 import app.nya.remote.core.RelayNodeConfig
 import app.nya.remote.data.AppConfig
 import app.nya.remote.data.Diagnostics
+import app.nya.remote.data.UpdateChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -106,9 +107,16 @@ fun AboutScreen(model: LauncherModel, onInstall: () -> Unit, padding: PaddingVal
 
         RelaySettingsCard(model)
 
-        UpdateCard(model.update, onCheck = model::checkUpdate, onInstall = onInstall, onPage = { url ->
-            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        })
+        UpdateCard(
+            model.update,
+            channel = model.config.effectiveUpdateChannel(),
+            onChannel = model::setUpdateChannel,
+            onCheck = model::checkUpdate,
+            onInstall = onInstall,
+            onPage = { url ->
+                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+            },
+        )
         Group {
             SwitchField("启动时检查新版本", "从 GitHub 查看是否有新版本；是否安装由你决定", model.config.checkUpdates, divider = false) { v ->
                 model.changeConfig { it.copy(checkUpdates = v) }
@@ -177,7 +185,14 @@ fun AboutScreen(model: LauncherModel, onInstall: () -> Unit, padding: PaddingVal
 
 /** Version and updates (the web page's `UpdateCard`). */
 @Composable
-private fun UpdateCard(u: UpdateInfo, onCheck: () -> Unit, onInstall: () -> Unit, onPage: (String) -> Unit) {
+private fun UpdateCard(
+    u: UpdateInfo,
+    channel: UpdateChannel,
+    onChannel: (UpdateChannel) -> Unit,
+    onCheck: () -> Unit,
+    onInstall: () -> Unit,
+    onPage: (String) -> Unit,
+) {
     var notes by remember { mutableStateOf(false) }
     val busy = u.state == "checking" || u.state == "downloading" || u.state == "installing"
     Group {
@@ -199,6 +214,21 @@ private fun UpdateCard(u: UpdateInfo, onCheck: () -> Unit, onInstall: () -> Unit
                     "downloading" -> Chip("正在下载 ${u.progress}%")
                     "installing" -> Chip("正在安装…")
                     "failed" -> Chip("出错", ChipKind.ERR)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("更新通道", color = muted, fontSize = 13.sp)
+                Seg(
+                    options = listOf(
+                        UpdateChannel.STABLE to "稳定版",
+                        UpdateChannel.BETA to "Beta 版",
+                    ),
+                    value = channel,
+                    enabled = !busy,
+                    onPick = { picked -> if (picked != channel) onChannel(picked) },
+                )
+                if (channel == UpdateChannel.BETA) {
+                    Text("含预发布测试版", color = muted, fontSize = 12.sp)
                 }
             }
             if (u.state == "downloading") LinearProgressIndicator(progress = { u.progress / 100f }, modifier = Modifier.fillMaxWidth())

@@ -19,6 +19,7 @@ import app.nya.remote.data.ConfigStore
 import app.nya.remote.data.ConnSettings
 import app.nya.remote.data.HostBook
 import app.nya.remote.data.HostStore
+import app.nya.remote.data.UpdateChannel
 import app.nya.remote.data.Updater
 import app.nya.remote.session.DecoderCaps
 import kotlin.concurrent.thread
@@ -140,11 +141,22 @@ class LauncherModel(context: Context) {
 
     // ------------------------------------------------------------------ update
 
+    fun setUpdateChannel(channel: UpdateChannel) {
+        if (update.state == "checking" || update.state == "downloading" || update.state == "installing") return
+        val changed = config.effectiveUpdateChannel() != channel
+        changeConfig { it.copy(updateChannel = channel.value) }
+        if (changed) {
+            update = UpdateInfo()
+            checkUpdate()
+        }
+    }
+
     fun checkUpdate() {
-        if (update.state == "checking" || update.state == "downloading") return
+        if (update.state == "checking" || update.state == "downloading" || update.state == "installing") return
+        val channel = config.effectiveUpdateChannel()
         update = update.copy(state = "checking", message = "")
         thread(name = "nya-update") {
-            val r = runCatching { Updater.latest() }
+            val r = runCatching { Updater.latest(channel) }
             main.post {
                 val now = System.currentTimeMillis()
                 update = when {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
+import app.nya.remote.BuildConfig
 import app.nya.remote.core.RelayNodeConfig
 import app.nya.remote.core.ShareConfig
 import kotlinx.serialization.Serializable
@@ -100,6 +101,8 @@ data class AppConfig(
     val clientName: String = "",
     /** Look for a new version when the app starts (installing is the user's choice). */
     val checkUpdates: Boolean = true,
+    /** Release channel: null = smart default from VERSION_NAME, or "stable" | "beta". */
+    val updateChannel: String? = null,
     val showGuideOnConnect: Boolean = true,
     val showStats: Boolean = false,
     val relays: List<RelayNodeConfig> = emptyList(),
@@ -108,6 +111,10 @@ data class AppConfig(
 ) {
     /** The name hosts see. */
     val effectiveClientName: String get() = clientName.trim().ifBlank { deviceName() }
+
+    /** Resolved update channel (explicit user choice, or smart default from installed version). */
+    fun effectiveUpdateChannel(currentVersion: String = BuildConfig.VERSION_NAME): UpdateChannel =
+        UpdateChannel.resolve(updateChannel, currentVersion)
 
     companion object {
         fun deviceName(): String {
