@@ -11,7 +11,7 @@
 param(
     [switch]$Force,
     [switch]$SetGitHubSecrets,
-    [string]$Repo = 'stevennight/NyaRemoteControl-android'
+    [string]$Repo = 'NyaToriStudio/NyaRemoteControl-android'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -54,7 +54,7 @@ class UpdaterTest {
             {
                 "tag_name": "v0.5.6",
                 "body": "release notes",
-                "html_url": "https://github.com/stevennight/NyaRemoteControl-android/releases/tag/v0.5.6",
+                "html_url": "https://github.com/NyaToriStudio/NyaRemoteControl-android/releases/tag/v0.5.6",
                 "draft": false,
                 "prerelease": false,
                 "assets": [

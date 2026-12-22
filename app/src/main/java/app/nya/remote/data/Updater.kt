@@ -41,7 +41,7 @@ enum class UpdateChannel(val value: String) {
  * the system installer (the user confirms).
  */
 object Updater {
-    const val REPO = "stevennight/NyaRemoteControl-android"
+    const val REPO = "NyaToriStudio/NyaRemoteControl-android"
 
     data class Release(val version: String, val apkUrl: String, val sha256Url: String?, val notes: String, val page: String = "")
 
